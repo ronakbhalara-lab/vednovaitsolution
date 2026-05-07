@@ -1,0 +1,45 @@
+IIS રિવર્સ પ્રોક્સી સેટઅપ ગાઇડ:
+
+1. IIS મેનેજર ખોલો (Administrator તરીકે)
+
+2. "Default Web Site" પર રાઇટ-ક્લિક કરો → "Explore"
+
+3. "api" નામનું નવું ફોલ્ડર બનાવો
+
+4. IIS મેનેજરમાં પાછા જાઓ:
+   - "Default Web Site" પર રાઇટ-ક્લિક → "Add Application"
+   - Alias: api
+   - Physical path: C:\inetpub\wwwroot\api
+   - OK ક્લિક કરો
+
+5. URL Rewrite ઇન્સ્ટોલ કરો (જો નથી તો):
+   - Download: https://www.iis.net/downloads/microsoft/url-rewrite
+
+6. "api" એપ્લિકેશન પર રાઇટ-ક્લિક → "URL Rewrite"
+
+7. "Add Rule" → "Reverse Proxy"
+
+8. આ સેટિંગ્સ દાખલ કરો:
+   - Inbound rules: http://localhost:8082/{R:1}
+   - "Enable proxy" ચેક કરો
+   - Apply ક્લિક કરો
+
+9. web.config ફાઇલ બનાવો C:\inetpub\wwwroot\api\ માં:
+
+<?xml version="1.0" encoding="utf-8"?>
+<configuration>
+  <system.webServer>
+    <rewrite>
+      <rules>
+        <rule name="ReverseProxyInboundRule1" stopProcessing="true">
+          <match url="(.*)" />
+          <action type="Rewrite" url="http://localhost:8082/{R:1}" />
+        </rule>
+      </rules>
+    </rewrite>
+  </system.webServer>
+</configuration>
+
+10. IIS રિસ્ટાર્ટ કરો
+
+પછી તમારું API http://103.181.34.15/api પર એક્સેસ થશે!
